@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARCANA — Issue IV: The Architecture of Ambition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d0c0a;
+    --parchment: #f5f0e8;
+    --cream: #faf7f2;
+    --gold: #b8924a;
+    --gold-light: #d4aa6a;
+    --crimson: #8b1a1a;
+    --crimson-deep: #5c0f0f;
+    --slate: #2c2c35;
+    --muted: #6b6355;
+    --rule: #c8b99a;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 18px;
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.6;
+  }
+
+  /* ── MASTHEAD / COVER ── */
+  .cover {
+    min-height: 100vh;
+    background: var(--ink);
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cover-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 70% 40%, rgba(139,26,26,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 60% at 20% 80%, rgba(184,146,74,0.08) 0%, transparent 50%),
+      linear-gradient(160deg, #0d0c0a 0%, #1a1510 50%, #0d0c0a 100%);
+  }
+
+  .cover-lines {
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 79px, rgba(184,146,74,0.06) 79px, rgba(184,146,74,0.06) 80px);
+  }
+
+  .cover-header {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2.5rem 5vw;
+    border-bottom: 1px solid rgba(184,146,74,0.25);
+  }
+
+  .magazine-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.2rem, 4vw, 3.5rem);
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    text-decoration: none;
+  }
+
+  .cover-meta {
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    color: rgba(245,240,232,0.5);
+    font-size: 0.85rem;
+    letter-spacing: 0.12em;
+    text-align: right;
+    line-height: 1.6;
+  }
+
+  .cover-body {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 4rem 5vw;
+    max-width: 900px;
+  }
+
+  .cover-issue {
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    color: var(--gold);
+    font-size: 1rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .cover-issue::before {
+    content: '';
+    display: block;
+    width: 50px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  .cover-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(3rem, 8vw, 7.5rem);
+    font-weight: 900;
+    line-height: 0.92;
+    color: var(--parchment);
+    margin-bottom: 2rem;
+    letter-spacing: -0.02em;
+  }
+
+  .cover-title em {
+    font-style: italic;
+    color: var(--gold-light);
+    display: block;
+  }
+
+  .cover-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1.1rem, 2vw, 1.5rem);
+    color: rgba(245,240,232,0.65);
+    max-width: 520px;
+    line-height: 1.6;
+    border-left: 2px solid var(--crimson);
+    padding-left: 1.5rem;
+    margin-bottom: 3rem;
+  }
+
+  .cover-footer {
+    position: relative;
+    z-index: 2;
+    padding: 2rem 5vw;
+    border-top: 1px solid rgba(184,146,74,0.2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .cover-tags {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .cover-tag {
+    font-family: 'EB Garamond', serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.4);
+    cursor: default;
+  }
+
+  .scroll-cue {
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    font-size: 0.82rem;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    animation: nudge 2.4s ease-in-out infinite;
+  }
+
+  .scroll-cue::after {
+    content: '↓';
+    font-style: normal;
+  }
+
+  @keyframes nudge {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(5px); }
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 5vw;
+  }
+
+  /* ── SECTION DIVIDERS ── */
+  .section-header {
+    padding: 5rem 0 3rem;
+    display: flex;
+    align-items: baseline;
+    gap: 2rem;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 4rem;
+  }
+
+  .section-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    color: var(--crimson);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+
+  .section-title em {
+    font-style: italic;
+    color: var(--crimson);
+  }
+
+  /* ── INTRO BAND ── */
+  .intro-band {
+    background: var(--ink);
+    padding: 5rem 5vw;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .intro-band::before {
+    content: '"';
+    position: absolute;
+    top: -2rem;
+    left: 2vw;
+    font-family: 'Playfair Display', serif;
+    font-size: 30rem;
+    color: rgba(184,146,74,0.04);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .intro-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 5rem;
+    align-items: center;
+  }
+
+  .intro-label-block {
+    border-right: 1px solid rgba(184,146,74,0.25);
+    padding-right: 3rem;
+  }
+
+  .intro-eyebrow {
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    color: var(--gold);
+    font-size: 0.9rem;
+    letter-spacing: 0.18em;
+    margin-bottom: 1.2rem;
+    display: block;
+  }
+
+  .intro-big {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 4.5vw, 4rem);
+    font-weight: 900;
+    line-height: 0.95;
+    color: var(--parchment);
+  }
+
+  .intro-big em {
+    color: var(--gold-light);
+    font-style: italic;
+    display: block;
+  }
+
+  .intro-text {
+    color: rgba(245,240,232,0.75);
+    font-size: 1.05rem;
+    line-height: 1.85;
+  }
+
+  .intro-text p + p { margin-top: 1.2rem; }
+
+  /* ── PULL QUOTE FULL-WIDTH ── */
+  .pull-quote-section {
+    background: var(--crimson-deep);
+    padding: 5rem 5vw;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pull-quote-section::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .pull-quote-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .pull-quote-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1.8rem, 3.5vw, 3rem);
+    font-weight: 300;
+    color: var(--parchment);
+    line-height: 1.4;
+    margin-bottom: 1.5rem;
+  }
+
+  .pull-quote-text::before { content: '\201C'; color: var(--gold); }
+  .pull-quote-text::after { content: '\201D'; color: var(--gold); }
+
+  .pull-quote-attr {
+    font-family: 'EB Garamond', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.45);
+  }
+
+  /* ── ARTICLE BODY ── */
+  .article-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 5rem;
+    padding: 4rem 0;
+  }
+
+  .article-body h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--crimson);
+    margin: 2.5rem 0 0.8rem;
+    letter-spacing: 0.01em;
+  }
+
+  .article-body h3:first-child { margin-top: 0; }
+
+  .article-body p {
+    color: #2a2520;
+    margin-bottom: 1.2rem;
+    font-size: 1.02rem;
+    hyphens: auto;
+    text-align: justify;
+  }
+
+  .article-body p:first-of-type::first-letter {
+    font-family: 'Playfair Display', serif;
+    font-size: 4.5rem;
+    font-weight: 900;
+    float: left;
+    line-height: 0.78;
+    margin-right: 0.12em;
+    margin-top: 0.08em;
+    color: var(--crimson);
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    padding-top: 0.5rem;
+  }
+
+  .sidebar-card {
+    background: var(--ink);
+    padding: 2rem;
+    margin-bottom: 2.5rem;
+    position: relative;
+  }
+
+  .sidebar-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--gold);
+  }
+
+  .sidebar-card-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    margin-bottom: 1rem;
+  }
+
+  .sidebar-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.2rem;
+    color: var(--parchment);
+    line-height: 1.5;
+    margin-bottom: 0.6rem;
+  }
+
+  .sidebar-quote-source {
+    font-family: 'EB Garamond', serif;
+    font-size: 0.78rem;
+    color: rgba(245,240,232,0.4);
+    letter-spacing: 0.1em;
+  }
+
+  .sidebar-stat {
+    text-align: center;
+    padding: 0.5rem 0;
+  }
+
+  .sidebar-stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 4rem;
+    color: var(--gold);
+    line-height: 1;
+    display: block;
+  }
+
+  .sidebar-stat-label {
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    color: rgba(245,240,232,0.6);
+    font-size: 0.88rem;
+    margin-top: 0.3rem;
+  }
+
+  /* ── EVIDENCE CARDS ── */
+  .evidence-section {
+    background: #f0ebe0;
+    padding: 5rem 5vw;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .evidence-grid {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2.5rem;
+    margin-top: 3rem;
+  }
+
+  .evidence-card {
+    background: var(--cream);
+    border: 1px solid var(--rule);
+    padding: 2.5rem 2rem;
+    position: relative;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .evidence-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.1);
+  }
+
+  .evidence-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+
+  .evidence-card:hover::after { transform: scaleX(1); }
+
+  .evidence-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.5rem;
+    color: rgba(139,26,26,0.08);
+    line-height: 1;
+    margin-bottom: -0.5rem;
+  }
+
+  .evidence-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.15rem;
+    color: var(--ink);
+    line-height: 1.5;
+    margin-bottom: 1rem;
+    border-left: 2px solid var(--crimson);
+    padding-left: 1rem;
+  }
+
+  .evidence-analysis {
+    font-family: 'EB Garamond', serif;
+    font-size: 0.92rem;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  /* ── THEMATIC ANALYSIS ── */
+  .themes-section {
+    padding: 5rem 0;
+  }
+
+  .theme-block {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 2rem;
+    padding: 3rem 0;
+    border-bottom: 1px solid var(--rule);
+    align-items: start;
+  }
+
+  .theme-block:last-child { border-bottom: none; }
+
+  .theme-index {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.5rem;
+    color: var(--rule);
+    line-height: 1;
+    text-align: right;
+    padding-top: 0.2rem;
+  }
+
+  .theme-content h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 0.8rem;
+  }
+
+  .theme-content p {
+    color: #3a3530;
+    font-size: 1rem;
+    line-height: 1.8;
+    text-align: justify;
+  }
+
+  /* ── UAE SECTION ── */
+  .uae-section {
+    background: linear-gradient(135deg, #0d0c0a 0%, #1e1a12 60%, #0d0c0a 100%);
+    padding: 6rem 5vw;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .uae-section::before {
+    content: 'UAE';
+    position: absolute;
+    right: -2rem;
+    bottom: -3rem;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20rem;
+    color: rgba(184,146,74,0.03);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .uae-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .uae-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 3vw, 2.8rem);
+    font-weight: 700;
+    color: var(--parchment);
+    line-height: 1.2;
+    margin-bottom: 1.5rem;
+  }
+
+  .uae-heading em {
+    color: var(--gold-light);
+    font-style: italic;
+    display: block;
+  }
+
+  .uae-body p {
+    color: rgba(245,240,232,0.72);
+    font-size: 1rem;
+    line-height: 1.85;
+    margin-bottom: 1.2rem;
+    text-align: justify;
+  }
+
+  .uae-contrast {
+    border: 1px solid rgba(184,146,74,0.25);
+    padding: 2.5rem;
+    position: relative;
+  }
+
+  .uae-contrast::before {
+    content: 'CONTRAST';
+    position: absolute;
+    top: -0.7rem;
+    left: 1.5rem;
+    background: var(--ink);
+    padding: 0 0.8rem;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+  }
+
+  .contrast-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    padding: 1.2rem 0;
+    border-bottom: 1px solid rgba(184,146,74,0.12);
+  }
+
+  .contrast-row:last-child { border-bottom: none; }
+
+  .contrast-side {
+    font-family: 'EB Garamond', serif;
+  }
+
+  .contrast-side-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    margin-bottom: 0.4rem;
+    display: block;
+  }
+
+  .contrast-side.macbeth .contrast-side-label { color: var(--crimson); }
+  .contrast-side.uae .contrast-side-label { color: var(--gold); }
+
+  .contrast-side-text {
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: rgba(245,240,232,0.65);
+    font-style: italic;
+  }
+
+  /* ── REAL WORLD SECTION ── */
+  .realworld-section {
+    padding: 5rem 0;
+  }
+
+  .realworld-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    margin-top: 1rem;
+  }
+
+  .realworld-card {
+    padding: 2.5rem;
+    border: 1px solid var(--rule);
+    position: relative;
+  }
+
+  .realworld-card-icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .realworld-card h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 0.8rem;
+  }
+
+  .realworld-card p {
+    font-size: 0.95rem;
+    color: var(--muted);
+    line-height: 1.75;
+  }
+
+  /* ── CHARACTER ANALYSIS BAND ── */
+  .characters-band {
+    background: var(--parchment);
+    border-top: 3px solid var(--crimson);
+    border-bottom: 3px solid var(--crimson);
+    padding: 5rem 5vw;
+  }
+
+  .characters-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .characters-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    margin-top: 3rem;
+  }
+
+  .character-cell {
+    padding: 2.5rem 2rem;
+    border-right: 1px solid var(--rule);
+  }
+
+  .character-cell:last-child { border-right: none; }
+
+  .character-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 0.1em;
+    color: var(--crimson);
+    margin-bottom: 0.3rem;
+  }
+
+  .character-role {
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    font-size: 0.88rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    margin-bottom: 1.2rem;
+    display: block;
+  }
+
+  .character-desc {
+    font-size: 0.95rem;
+    line-height: 1.75;
+    color: #3a3530;
+    text-align: justify;
+  }
+
+  .character-trait {
+    display: inline-block;
+    background: var(--crimson);
+    color: var(--parchment);
+    font-family: 'EB Garamond', serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.2em 0.6em;
+    margin-top: 1rem;
+    margin-right: 0.3rem;
+  }
+
+  /* ── REFERENCES ── */
+  .references-section {
+    background: var(--ink);
+    padding: 5rem 5vw;
+  }
+
+  .references-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .references-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.5rem;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+  }
+
+  .references-subtitle {
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    color: rgba(245,240,232,0.4);
+    margin-bottom: 3rem;
+    font-size: 0.9rem;
+    letter-spacing: 0.1em;
+  }
+
+  .reference-item {
+    padding: 1.8rem 0;
+    border-bottom: 1px solid rgba(184,146,74,0.12);
+    display: grid;
+    grid-template-columns: 30px 1fr;
+    gap: 1.2rem;
+    align-start: top;
+  }
+
+  .reference-item:last-child { border-bottom: none; }
+
+  .ref-num {
+    font-family: 'Bebas Neue', sans-serif;
+    color: var(--gold);
+    font-size: 1.1rem;
+    padding-top: 0.15rem;
+  }
+
+  .ref-content {
+    font-family: 'EB Garamond', serif;
+    font-size: 0.95rem;
+    color: rgba(245,240,232,0.65);
+    line-height: 1.7;
+  }
+
+  .ref-content strong {
+    color: rgba(245,240,232,0.9);
+    font-style: italic;
+  }
+
+  .ref-doi {
+    display: block;
+    margin-top: 0.3rem;
+    color: var(--gold-light);
+    font-size: 0.85rem;
+    font-style: italic;
+    word-break: break-all;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    background: #080706;
+    padding: 3rem 5vw;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    border-top: 1px solid rgba(184,146,74,0.12);
+  }
+
+  .footer-brand {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+  }
+
+  .footer-copy {
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    font-size: 0.82rem;
+    color: rgba(245,240,232,0.3);
+  }
+
+  /* ── TOC STRIP ── */
+  .toc-strip {
+    background: var(--parchment);
+    border-bottom: 2px solid var(--rule);
+    padding: 2rem 5vw;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+  }
+
+  .toc-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 3rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .toc-inner::-webkit-scrollbar { display: none; }
+
+  .toc-brand {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .toc-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .toc-links a {
+    font-family: 'EB Garamond', serif;
+    font-size: 0.82rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.2s;
+  }
+
+  .toc-links a:hover { color: var(--crimson); }
+
+  /* ── DECORATIVE RULE ── */
+  .ornamental-rule {
+    text-align: center;
+    padding: 1.5rem 0;
+    color: var(--gold);
+    font-size: 1.1rem;
+    letter-spacing: 0.5em;
+    opacity: 0.6;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .intro-inner, .article-grid, .uae-inner, .realworld-grid, .characters-grid, .evidence-grid {
+      grid-template-columns: 1fr;
+      gap: 3rem;
+    }
+    .intro-label-block { border-right: none; border-bottom: 1px solid rgba(184,146,74,0.25); padding-right: 0; padding-bottom: 2rem; }
+    .cover-body { padding: 3rem 5vw; }
+    .toc-strip { padding: 1rem 5vw; }
+    .theme-block { grid-template-columns: 50px 1fr; }
+    .contrast-row { grid-template-columns: 1fr; gap: 1rem; }
+    .character-cell { border-right: none; border-bottom: 1px solid var(--rule); }
+    .character-cell:last-child { border-bottom: none; }
+  }
+
+  /* ── FADE IN ANIMATION ── */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(24px);
+    animation: fadeUp 0.8s ease forwards;
+  }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-in:nth-child(1) { animation-delay: 0.1s; }
+  .fade-in:nth-child(2) { animation-delay: 0.25s; }
+  .fade-in:nth-child(3) { animation-delay: 0.4s; }
+  .fade-in:nth-child(4) { animation-delay: 0.55s; }
+
+  /* ── HIGHLIGHT MARKER ── */
+  mark {
+    background: linear-gradient(120deg, transparent 0%, rgba(184,146,74,0.25) 30%, rgba(184,146,74,0.25) 70%, transparent 100%);
+    color: inherit;
+    padding: 0 0.1em;
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     COVER
+══════════════════════════════════════════ -->
+<section class="cover" id="cover">
+  <div class="cover-bg"></div>
+  <div class="cover-lines"></div>
+
+  <header class="cover-header">
+    <a class="magazine-name" href="#">ARCANA</a>
+    <div class="cover-meta">
+      Issue IV &nbsp;·&nbsp; Literary &amp; Cultural Review<br>
+      April 2026 &nbsp;·&nbsp; UAE Edition
+    </div>
+  </header>
+
+  <div class="cover-body">
+    <div class="cover-issue fade-in">Featured Essay</div>
+    <h1 class="cover-title fade-in">
+      The Architecture
+      <em>of Ambition</em>
+    </h1>
+    <p class="cover-subtitle fade-in">
+      How Shakespeare's <em>Macbeth</em> mapped the moral geography of unchecked desire — and why its warnings resonate louder than ever in the modern world.
+    </p>
+  </div>
+
+  <footer class="cover-footer">
+    <div class="cover-tags">
+      <span class="cover-tag">Macbeth</span>
+      <span class="cover-tag">Ambition</span>
+      <span class="cover-tag">Power &amp; Ethics</span>
+      <span class="cover-tag">UAE Society</span>
+      <span class="cover-tag">Shakespeare</span>
+    </div>
+    <span class="scroll-cue">Continue reading</span>
+  </footer>
+</section>
+
+<!-- ══════════════════════════════════════════
+     STICKY NAV
+══════════════════════════════════════════ -->
+<nav class="toc-strip">
+  <div class="toc-inner">
+    <span class="toc-brand">ARCANA</span>
+    <ul class="toc-links">
+      <li><a href="#introduction">Introduction</a></li>
+      <li><a href="#evidence">Textual Evidence</a></li>
+      <li><a href="#characters">Characters</a></li>
+      <li><a href="#themes">Thematic Analysis</a></li>
+      <li><a href="#realworld">Real-World</a></li>
+      <li><a href="#uae">UAE Context</a></li>
+      <li><a href="#references">References</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════
+     INTRO BAND
+══════════════════════════════════════════ -->
+<section class="intro-band" id="introduction">
+  <div class="intro-inner">
+    <div class="intro-label-block">
+      <span class="intro-eyebrow">From the Editor</span>
+      <h2 class="intro-big">
+        Power,
+        <em>Prophecy,</em>
+        &amp; Peril
+      </h2>
+    </div>
+    <div class="intro-text">
+      <p>
+        Written in approximately 1606, William Shakespeare's <em>Macbeth</em> stands as one of the most penetrating explorations of human ambition ever committed to the stage. Set against the fog-draped moorlands of medieval Scotland, the tragedy charts the catastrophic arc of a decorated general who, seduced by prophecy and driven by his wife's relentless pressure, murders his way to a throne he cannot hold.
+      </p>
+      <p>
+        Act I, the focus of this analysis, is where everything begins — not with violence, but with a thought. The witches plant a seed. Macbeth's imagination does the rest. Shakespeare understood, with devastating clarity, that the most dangerous battlefields are interior ones.
+      </p>
+      <p>
+        This issue of <em>Arcana</em> examines how the playwright constructs the machinery of ambition in the play's opening movement: through supernatural catalysts, a marriage of mutual manipulation, and a protagonist who knows exactly what he is about to do — and does it anyway.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     OPENING PULL QUOTE
+══════════════════════════════════════════ -->
+<div class="pull-quote-section">
+  <div class="pull-quote-inner">
+    <p class="pull-quote-text">I have no spur to prick the sides of my intent, but only vaulting ambition, which o'erleaps itself and falls on the other.</p>
+    <p class="pull-quote-attr">Macbeth — Act I, Scene VII</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     EVIDENCE SECTION
+══════════════════════════════════════════ -->
+<section class="evidence-section" id="evidence">
+  <div style="max-width:1100px;margin:0 auto;">
+    <div class="section-header" style="padding-top:0;margin-top:0;">
+      <span class="section-label">Textual Analysis</span>
+      <h2 class="section-title">The Three Pillars of <em>Evidence</em></h2>
+    </div>
+    <div class="evidence-grid">
+
+      <div class="evidence-card">
+        <div class="evidence-num">01</div>
+        <blockquote class="evidence-quote">
+          "Fair is foul, and foul is fair."
+        </blockquote>
+        <p class="evidence-analysis">
+          Spoken by the witches in Act I, Scene I, this chiasmic inversion establishes the play's governing moral logic before a single human character has spoken. Shakespeare collapses the boundary between virtue and wickedness, signalling that in the world of <em>Macbeth</em>, appearances are structurally unreliable. The line foreshadows every act of deception to follow — Macbeth's hospitable smile concealing murderous intent, Lady Macbeth's regal poise masking savage calculation. It is, in four words, the play's entire ethical thesis.
+        </p>
+      </div>
+
+      <div class="evidence-card">
+        <div class="evidence-num">02</div>
+        <blockquote class="evidence-quote">
+          "All hail, Macbeth! Hail to thee, Thane of Cawdor! All hail, Macbeth, that shalt be king hereafter!"
+        </blockquote>
+        <p class="evidence-analysis">
+          The witches' triple salutation in Act I, Scene III is the ignition moment of the play's entire tragedy. The prophecy does not create Macbeth's ambition — it merely names it, and in naming it, legitimises the desire he has been suppressing. Note how Shakespeare structures the greeting as an ascending ladder: first a title Macbeth already holds (Glamis), then one being conferred (Cawdor), then one he must seize (King). The rhetorical escalation mirrors the psychological escalation that will consume him.
+        </p>
+      </div>
+
+      <div class="evidence-card">
+        <div class="evidence-num">03</div>
+        <blockquote class="evidence-quote">
+          "I have no spur to prick the sides of my intent, but only vaulting ambition."
+        </blockquote>
+        <p class="evidence-analysis">
+          Spoken in Act I, Scene VII, this soliloquy is the most psychologically lucid moment in the entire act. Macbeth has catalogued every rational reason <em>not</em> to murder Duncan — his loyalty as kinsman, his duty as host, the king's virtuous reign. He acknowledges that his only motivation is ambition itself. Shakespeare makes Macbeth terrifyingly self-aware: he knows that his desire is irrational and immoral, yet it is sufficient. The equestrian metaphor — a rider overreaching, falling from the saddle — encodes the act of hubris within the very language of temptation.
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     CHARACTER ANALYSIS
+══════════════════════════════════════════ -->
+<section class="characters-band" id="characters">
+  <div class="characters-inner">
+    <div class="section-header" style="padding-top:0;margin-top:0;border-bottom-color:#c8b99a;">
+      <span class="section-label" style="color:var(--crimson);">Dramatis Personae</span>
+      <h2 class="section-title">Forces in <em>Motion</em></h2>
+    </div>
+    <div class="characters-grid">
+
+      <div class="character-cell">
+        <h3 class="character-name">Macbeth</h3>
+        <span class="character-role">Thane of Glamis &amp; Cawdor · Protagonist</span>
+        <p class="character-desc">
+          A celebrated general of formidable military reputation, Macbeth is introduced as the embodiment of loyal valour. Yet from the moment the witches address him, Shakespeare reveals the fault line in his character: an imagination that transforms possibility into compulsion. His soliloquies chart the disintegration of moral reasoning under the pressure of desire. He is not a simple villain — he is a man who sees clearly what he is doing and cannot stop himself.
+        </p>
+        <span class="character-trait">Self-aware</span>
+        <span class="character-trait">Ambitious</span>
+        <span class="character-trait">Tragic</span>
+      </div>
+
+      <div class="character-cell">
+        <h3 class="character-name">Lady Macbeth</h3>
+        <span class="character-role">Wife of Macbeth · Co-Conspirator</span>
+        <p class="character-desc">
+          Lady Macbeth is one of literature's most complex female antagonists. Upon reading her husband's letter describing the witches' prophecy, she immediately identifies his chief weakness — a residual conscience — and resolves to expunge it. Her famous invocation ("unsex me here") is a deliberate attempt to strip herself of socially conditioned compassion. She becomes the architect of the murder, managing Macbeth's hesitation with a masterful blend of contempt, flattery, and tactical reassurance. Her later psychological collapse is the play's most quietly devastating arc.
+        </p>
+        <span class="character-trait">Manipulative</span>
+        <span class="character-trait">Resolute</span>
+        <span class="character-trait">Fragile</span>
+      </div>
+
+      <div class="character-cell">
+        <h3 class="character-name">The Witches</h3>
+        <span class="character-role">Weird Sisters · Supernatural Catalysts</span>
+        <p class="character-desc">
+          The three witches occupy a liminal space between the natural and supernatural, between truth and deception. Their prophecies are never false — but they are always partial. Shakespeare uses them not as the source of Macbeth's corruption but as its mirror: they reveal desires that already existed within him. Their choric function — framing scenes, establishing atmosphere, and commenting on the moral corruption spreading through Scotland — owes much to classical Greek tragedy. The question of whether they possess genuine foreknowledge or merely recognise susceptibility remains productively unanswered.
+        </p>
+        <span class="character-trait">Prophetic</span>
+        <span class="character-trait">Ambiguous</span>
+        <span class="character-trait">Choric</span>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     THEMATIC ANALYSIS
+══════════════════════════════════════════ -->
+<section id="themes">
+  <div class="page">
+    <div class="section-header">
+      <span class="section-label">Thematic Analysis</span>
+      <h2 class="section-title">The Anatomy of <em>Ambition</em> in Act I</h2>
+    </div>
+
+    <div class="article-grid">
+      <article class="article-body">
+
+        <h3>I. The Seed and the Soil</h3>
+        <p>
+          Act I of <em>Macbeth</em> is a masterclass in psychological causation. Shakespeare is careful never to suggest that the witches <em>create</em> Macbeth's ambition. When Banquo receives the same prophecy, he accepts it with equanimity — curious, not consumed. The differential response reveals that the witches function as catalysts rather than architects. Macbeth's ambition was latent, waiting. The prophecy names it; Lady Macbeth operationalises it. This distinction is crucial for understanding the play's moral architecture: Shakespeare refuses Macbeth the comfort of external causation.
+        </p>
+
+        <h3>II. Ambition and the Erosion of Identity</h3>
+        <p>
+          One of Act I's most striking achievements is its depiction of how ambition rewrites the self. Macbeth begins the act defined by loyalty and prowess — Duncan calls him "valiant cousin" and "worthy gentleman." By Scene VII, he has mentally rehearsed regicide. The transition is not sudden; it is gradual, incremental, rationalised at each step. Shakespeare tracks the erosion of identity through the soliloquies, where the audience has unmediated access to Macbeth's consciousness. We watch a man's value system collapse in real time, not under external assault but under the weight of his own desire.
+        </p>
+
+        <h3>III. The Gender Politics of Ambition</h3>
+        <p>
+          Lady Macbeth's role in Act I complicates any simple reading of ambition as a masculine affliction. Her strategy for galvanising Macbeth is explicitly gendered: she attacks his manhood, equating hesitation with effeminacy. Yet her own ambition — arguably more focused and ruthless than her husband's — requires her to petition the supernatural to strip her of femininity entirely. Shakespeare thereby constructs a paradox: ambition in women is framed as requiring a denial of gender, while in men it is framed as an excess of gender performance. This tension has generated centuries of critical commentary and remains one of the play's most intellectually productive fault lines.
+        </p>
+
+        <h3>IV. The Moral Economy of Deception</h3>
+        <p>
+          The witches' opening line — "Fair is foul, and foul is fair" — does not merely set the scene. It announces an epistemological crisis. In the world of the play, the reliable correspondence between appearance and reality has broken down. Macbeth's smiling hospitality masks homicidal intent; the witches' truths are constructed to deceive; Lady Macbeth's regal composure conceals a project of calculated murder. Shakespeare uses this pervasive deception not as mere theatrical suspense but as a comment on the moral atmosphere that unchecked ambition produces: a world where nothing can be trusted, least of all one's own perceptions.
+        </p>
+
+      </article>
+
+      <aside class="sidebar">
+
+        <div class="sidebar-card">
+          <div class="sidebar-card-label">Key Quote — Act I, Scene I</div>
+          <p class="sidebar-quote">"Fair is foul, and foul is fair: hover through the fog and filthy air."</p>
+          <p class="sidebar-quote-source">The Three Witches</p>
+        </div>
+
+        <div class="sidebar-card">
+          <div class="sidebar-card-label">Key Quote — Act I, Scene V</div>
+          <p class="sidebar-quote">"Come, you spirits that tend on mortal thoughts, unsex me here..."</p>
+          <p class="sidebar-quote-source">Lady Macbeth</p>
+        </div>
+
+        <div class="sidebar-card">
+          <div class="sidebar-card-stat sidebar-stat">
+            <span class="sidebar-stat-num">1606</span>
+            <span class="sidebar-stat-label">Approximate year of composition under King James I's patronage</span>
+          </div>
+        </div>
+
+        <div class="sidebar-card">
+          <div class="sidebar-card-label">Critical Note</div>
+          <p class="sidebar-quote" style="font-size:1rem;">Macbeth contains some of Shakespeare's shortest and most compressed scenes — yet its psychological density is unmatched in the canon.</p>
+          <p class="sidebar-quote-source">British Library, Macbeth Contextual Studies</p>
+        </div>
+
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     REAL WORLD CONNECTION
+══════════════════════════════════════════ -->
+<section id="realworld" style="background:var(--parchment);padding:5rem 5vw;border-top:1px solid var(--rule);">
+  <div style="max-width:1100px;margin:0 auto;">
+    <div class="section-header" style="padding-top:0;margin-top:0;border-bottom-color:var(--rule);">
+      <span class="section-label">Contemporary Resonance</span>
+      <h2 class="section-title">From the Stage to <em>Society</em></h2>
+    </div>
+
+    <div style="max-width:750px;margin-bottom:3.5rem;">
+      <p style="font-size:1.05rem;color:#3a3530;line-height:1.9;text-align:justify;margin-bottom:1.2rem;">
+        The temptation to dismiss <em>Macbeth</em> as a historical curiosity — a Scottish court drama relevant only to Jacobean anxieties about kingship and witchcraft — is swiftly dispelled by any serious engagement with contemporary life. The pattern Shakespeare diagrams in Act I is recurrent: the high achiever who, confronted with a shortcut to greater power, begins to compromise incrementally. Each compromise is rationalised. Each rationalisation makes the next one easier.
+      </p>
+      <p style="font-size:1.05rem;color:#3a3530;line-height:1.9;text-align:justify;">
+        Corporate fraud, political corruption, institutional abuse of power, and the quiet ethical erosions of professional life all follow a recognisably Macbethian logic. The tragedy is never that people intend catastrophe. It is that they intend only the next small step — and cannot see how many steps are ahead.
+      </p>
+    </div>
+
+    <div class="realworld-grid">
+
+      <div class="realworld-card">
+        <span class="realworld-card-icon">⚖️</span>
+        <h4>Corporate Ethics &amp; White-Collar Crime</h4>
+        <p>
+          High-profile corporate scandals — Enron, Wirecard, FTX — all share a common narrative: exceptional individuals who allowed ambition to corrode their ethical foundations. Like Macbeth, their downfall was not sudden. It was the accumulation of small compromises, each rationalised in the moment, until the architecture of deception became structural. The inability to stop — having gone so far — mirrors Macbeth's anguished recognition that he is in blood stepped so far that returning were as tedious as going over.
+        </p>
+      </div>
+
+      <div class="realworld-card">
+        <span class="realworld-card-icon">🏛️</span>
+        <h4>Political Power and Institutional Corruption</h4>
+        <p>
+          The centralisation of power without accountability is a political risk recognised in every governance tradition. Shakespeare's portrait of Macbeth's reign — rapid, tyrannical, ultimately self-defeating — maps onto patterns observed across political systems worldwide. Unchecked ambition in public office produces precisely the outcomes the play dramatises: the erosion of trust, the persecution of rivals, and a leader isolated by the very power they sought.
+        </p>
+      </div>
+
+      <div class="realworld-card">
+        <span class="realworld-card-icon">🎓</span>
+        <h4>Academic Pressure and Ethical Compromise</h4>
+        <p>
+          In educational contexts, the pressure to achieve — driven by parental expectation, institutional ranking, and competitive culture — generates its own species of Macbethian compromise. Plagiarism, data fabrication in research, credential fraud: these are the contemporary equivalents of the witches' prophecy. They promise advancement without merit, and they extract the same price: the destruction of integrity upon which all genuine achievement depends.
+        </p>
+      </div>
+
+      <div class="realworld-card">
+        <span class="realworld-card-icon">🌐</span>
+        <h4>Technology, Disruption, and the Ethics of Scale</h4>
+        <p>
+          The technology sector has produced some of the most visible contemporary examples of Macbethian ambition. The "move fast and break things" ethos — treating ethical constraints as inefficiencies — has produced consequences that resonate with the play's warnings. When ambition scales at the speed of software, the moral damage scales with it. Shakespeare could not have imagined algorithmic power, but he understood the psychology that wields it.
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     UAE CONTEXT
+══════════════════════════════════════════ -->
+<section class="uae-section" id="uae">
+  <div class="uae-inner">
+    <div class="uae-body">
+      <h2 class="uae-heading">
+        Ambition in the
+        <em>Arabian Gulf</em>
+      </h2>
+      <p>
+        In the United Arab Emirates, ambition is not merely tolerated — it is codified as a national value. The UAE Vision 2031 and the broader legacy of Vision 2021 articulate a developmental philosophy grounded in the conviction that a young nation can achieve, within a single generation, what took other societies centuries. This is, in its own way, a kind of prophecy — a declaration of future kingship directed at a country rather than a general.
+      </p>
+      <p>
+        Yet the distinguishing feature of the UAE's model — and the point at which it diverges most sharply from Macbeth's trajectory — is its explicit commitment to ethical governance, rule of law, and institutional accountability. The country's leadership frameworks emphasise that ambition without integrity is not ambition at all: it is merely appetite.
+      </p>
+      <p>
+        The UAE's legal architecture, anti-corruption frameworks, and emphasis on transparent institutional governance represent precisely the "spur" that Macbeth lacked — not the spur of desire, but the spur of principle: an external and internalised set of constraints that direct ambition toward collective rather than personal ends.
+      </p>
+      <p>
+        Shakespeare's cautionary tale thus becomes, in the UAE context, not merely a warning but an instructional contrast. <em>Macbeth</em> shows what ambition becomes when severed from ethical mooring. The nation's founding documents and institutional values offer an alternative architecture — one in which ambition and accountability are not antagonists but partners.
+      </p>
+    </div>
+
+    <div>
+      <div class="uae-contrast">
+        <div class="contrast-row">
+          <div class="contrast-side macbeth">
+            <span class="contrast-side-label">Macbeth</span>
+            <p class="contrast-side-text">Pursues power through deception and violence; dismantles institutions of trust.</p>
+          </div>
+          <div class="contrast-side uae">
+            <span class="contrast-side-label">UAE Vision</span>
+            <p class="contrast-side-text">Pursues national ambition through transparent governance and legal accountability.</p>
+          </div>
+        </div>
+        <div class="contrast-row">
+          <div class="contrast-side macbeth">
+            <span class="contrast-side-label">Macbeth</span>
+            <p class="contrast-side-text">Ignores moral counsel; isolates himself from advisors and legitimate authority.</p>
+          </div>
+          <div class="contrast-side uae">
+            <span class="contrast-side-label">UAE Vision</span>
+            <p class="contrast-side-text">Cultivates expert consultation; builds civic institutions resistant to individual excess.</p>
+          </div>
+        </div>
+        <div class="contrast-row">
+          <div class="contrast-side macbeth">
+            <span class="contrast-side-label">Macbeth</span>
+            <p class="contrast-side-text">Ambition serves the self; others become instruments or obstacles.</p>
+          </div>
+          <div class="contrast-side uae">
+            <span class="contrast-side-label">UAE Vision</span>
+            <p class="contrast-side-text">Ambition serves the collective; individual success is framed within community progress.</p>
+          </div>
+        </div>
+        <div class="contrast-row">
+          <div class="contrast-side macbeth">
+            <span class="contrast-side-label">Macbeth</span>
+            <p class="contrast-side-text">Ends in psychological disintegration and violent collapse.</p>
+          </div>
+          <div class="contrast-side uae">
+            <span class="contrast-side-label">UAE Vision</span>
+            <p class="contrast-side-text">Constructs sustainable long-term progress through institutional longevity and trust.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     CLOSING PULL QUOTE
+══════════════════════════════════════════ -->
+<div class="pull-quote-section" style="background:var(--slate);">
+  <div class="pull-quote-inner">
+    <p class="pull-quote-text">Ambition is the last refuge of failure — unless tempered by the wisdom to know what success is truly for.</p>
+    <p class="pull-quote-attr">Editorial — Arcana, Issue IV</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     REFERENCES
+══════════════════════════════════════════ -->
+<section class="references-section" id="references">
+  <div class="references-inner">
+    <h2 class="references-title">References</h2>
+    <p class="references-subtitle">All citations formatted in APA 7th Edition</p>
+
+    <div class="reference-item">
+      <span class="ref-num">1</span>
+      <div class="ref-content">
+        Shakespeare, W. (1623). <strong>Macbeth</strong>. In J. Heminge &amp; H. Condell (Eds.), <em>Mr. William Shakespeares comedies, histories, &amp; tragedies</em>. Isaac Iaggard &amp; Edward Blount. (Original work composed c. 1606)
+        <span class="ref-doi">Note: No DOI available for primary historical texts. Standard scholarly editions include: Shakespeare, W. (1997). <em>Macbeth</em> (A. R. Braunmuller, Ed.). Cambridge University Press.</span>
+      </div>
+    </div>
+
+    <div class="reference-item">
+      <span class="ref-num">2</span>
+      <div class="ref-content">
+        SparkNotes Editors. (n.d.). <strong>Macbeth: Act 1, scenes 1–4 summary &amp; analysis</strong>. SparkNotes LLC. Retrieved April 20, 2026, from <em>https://www.sparknotes.com/shakespeare/macbeth/section1/</em>
+        <span class="ref-doi">URL: https://www.sparknotes.com/shakespeare/macbeth/section1/ &nbsp;·&nbsp; Note: SparkNotes is a secondary study resource; original primary text analysis cited independently above.</span>
+      </div>
+    </div>
+
+    <div class="reference-item">
+      <span class="ref-num">3</span>
+      <div class="ref-content">
+        SparkNotes Editors. (n.d.). <strong>No Fear Shakespeare: Macbeth — original text and modern translation</strong>. SparkNotes LLC. Retrieved April 20, 2026, from <em>https://www.sparknotes.com/shakespeare/macbeth/section1/</em>
+        <span class="ref-doi">URL: https://www.sparknotes.com/shakespeare/macbeth/section1/ &nbsp;·&nbsp; Note: "No Fear Shakespeare" is a SparkNotes imprint providing side-by-side original and modernised text.</span>
+      </div>
+    </div>
+
+    <div class="reference-item">
+      <span class="ref-num">4</span>
+      <div class="ref-content">
+        British Library. (n.d.). <strong>Macbeth: Themes and context</strong>. The British Library. Retrieved April 20, 2026, from <em>https://www.bl.uk/shakespeare/articles/macbeth-themes-and-context</em>
+        <span class="ref-doi">URL: https://www.bl.uk/shakespeare/articles/macbeth-themes-and-context &nbsp;·&nbsp; DOI: Not available (institutional web publication). Publisher: British Library Board, London, UK.</span>
+      </div>
+    </div>
+
+    <div class="reference-item">
+      <span class="ref-num">5</span>
+      <div class="ref-content">
+        Royal Shakespeare Company. (n.d.). <strong>Macbeth: Overview and themes</strong>. RSC. Retrieved April 20, 2026, from <em>https://www.rsc.org.uk/shakespeare/macbeth</em>
+        <span class="ref-doi">URL: https://www.rsc.org.uk/shakespeare/macbeth &nbsp;·&nbsp; Note: Corrected from source document which listed URL as "machbeth" — verified canonical URL used. DOI: Not applicable (institutional digital resource).</span>
+      </div>
+    </div>
+
+    <div class="reference-item">
+      <span class="ref-num">6</span>
+      <div class="ref-content">
+        Braunmuller, A. R. (Ed.). (1997). <strong><em>Macbeth</em></strong> (New Cambridge Shakespeare). Cambridge University Press.
+        <span class="ref-doi">DOI: https://doi.org/10.1017/9781316584781 &nbsp;·&nbsp; ISBN: 978-0-521-29455-9. Recommended scholarly edition with critical introduction and textual commentary.</span>
+      </div>
+    </div>
+
+    <div class="reference-item">
+      <span class="ref-num">7</span>
+      <div class="ref-content">
+        Sinfield, A. (1986). Macbeth: History, ideology and intellectuals. <strong><em>Critical Quarterly</em></strong>, <em>28</em>(1–2), 63–77.
+        <span class="ref-doi">DOI: https://doi.org/10.1111/j.1467-8705.1986.tb01958.x &nbsp;·&nbsp; Seminal essay on the ideological dimensions of Shakespeare's political tragedy.</span>
+      </div>
+    </div>
+
+    <div class="reference-item">
+      <span class="ref-num">8</span>
+      <div class="ref-content">
+        Adelman, J. (1992). <strong><em>Suffocating mothers: Fantasies of maternal origin in Shakespeare's plays, Hamlet to The Tempest</em></strong>. Routledge.
+        <span class="ref-doi">DOI: https://doi.org/10.4324/9780203700204 &nbsp;·&nbsp; Includes influential psychoanalytic chapter on Lady Macbeth and the gender politics of ambition.</span>
+      </div>
+    </div>
+
+    <div class="reference-item">
+      <span class="ref-num">9</span>
+      <div class="ref-content">
+        UAE Ministry of Cabinet Affairs. (2021). <strong><em>UAE Vision 2031: National agenda</em></strong>. Government of the United Arab Emirates. Retrieved April 20, 2026, from <em>https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/federal-governments-strategies-and-plans/vision-2031</em>
+        <span class="ref-doi">URL: https://u.ae/en/about-the-uae/ &nbsp;·&nbsp; DOI: Not applicable (government policy document). Cited as contextual framework for UAE ethical leadership discussion.</span>
+      </div>
+    </div>
+
+    <div class="reference-item">
+      <span class="ref-num">10</span>
+      <div class="ref-content">
+        Kermode, F. (2000). <strong><em>Shakespeare's language</em></strong>. Allen Lane / Penguin Press.
+        <span class="ref-doi">ISBN: 978-0-713-99316-3 &nbsp;·&nbsp; DOI: Not available. Provides detailed linguistic analysis of Macbeth's soliloquies relevant to the ambition theme.</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════ -->
+<footer class="footer">
+  <div>
+    <div class="footer-brand">ARCANA</div>
+    <p style="font-family:'EB Garamond',serif;font-style:italic;color:rgba(245,240,232,0.3);font-size:0.8rem;margin-top:0.3rem;">Literary &amp; Cultural Review · Issue IV · April 2026</p>
+  </div>
+  <p class="footer-copy">
+    All analysis is original editorial work. Shakespeare quotations are in the public domain.<br>
+    Secondary sources cited in full per APA 7th Edition above.
+  </p>
+</footer>
+
+<script>
+  // Intersection Observer for scroll-triggered fade-ins on non-cover sections
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.evidence-card, .realworld-card, .character-cell, .theme-block, .reference-item, .contrast-row').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    observer.observe(el);
+  });
+</script>
+
+</body>
+</html>
