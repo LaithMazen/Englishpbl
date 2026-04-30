@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Ambition Chronicle – Macbeth & Society</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1209;
+    --ink-mid: #3d2e1a;
+    --ink-light: #7a6245;
+    --cream: #f5f0e8;
+    --parchment: #ede5d0;
+    --gold: #b8892a;
+    --gold-light: #e8c96b;
+    --scarlet: #8b1a1a;
+    --scarlet-mid: #c0392b;
+    --charcoal: #2c2416;
+    --border: #c9b47a;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 18px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── COVER ── */
+  .cover {
+    position: relative;
+    min-height: 100vh;
+    background: var(--charcoal);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+  }
+
+  .cover-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 30%, rgba(139,26,26,0.18) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 80% at 80% 60%, rgba(184,137,42,0.1) 0%, transparent 60%),
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 3px,
+        rgba(255,255,255,0.012) 3px,
+        rgba(255,255,255,0.012) 4px
+      );
+  }
+
+  .cover-ornament {
+    position: absolute;
+    top: 0; left: 50%; transform: translateX(-50%);
+    width: 100%;
+    text-align: center;
+    padding-top: 3rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    opacity: 0.6;
+  }
+
+  .cover-dagger {
+    position: absolute;
+    top: 50%; right: 8%;
+    transform: translateY(-50%) rotate(25deg);
+    font-size: 120px;
+    opacity: 0.04;
+    color: #fff;
+    user-select: none;
+  }
+
+  .cover-content {
+    position: relative;
+    z-index: 2;
+    padding: 5rem 6% 4rem;
+    max-width: 900px;
+  }
+
+  .cover-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .cover-label::after {
+    content: '';
+    display: block;
+    height: 1px;
+    width: 80px;
+    background: var(--gold);
+    opacity: 0.5;
+  }
+
+  .cover-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(52px, 8vw, 110px);
+    font-weight: 900;
+    line-height: 0.9;
+    color: var(--cream);
+    letter-spacing: -0.02em;
+    margin-bottom: 0.5rem;
+  }
+
+  .cover-title em {
+    font-style: italic;
+    color: var(--gold-light);
+  }
+
+  .cover-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(16px, 2.5vw, 22px);
+    font-style: italic;
+    color: rgba(245,240,232,0.6);
+    margin-bottom: 2.5rem;
+    font-weight: 300;
+  }
+
+  .cover-meta {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .cover-meta-item {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: rgba(245,240,232,0.4);
+  }
+
+  .cover-divider {
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, var(--scarlet) 0%, var(--gold) 50%, transparent 100%);
+    margin-bottom: 0;
+  }
+
+  /* ── MASTHEAD ── */
+  .masthead {
+    background: var(--parchment);
+    border-bottom: 2px solid var(--border);
+    padding: 1.2rem 6%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .masthead-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--scarlet);
+  }
+
+  .masthead-nav {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--ink-light);
+  }
+
+  /* ── LAYOUT ── */
+  .issue-bar {
+    background: var(--scarlet);
+    color: var(--cream);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.35em;
+    text-align: center;
+    padding: 0.55rem;
+  }
+
+  .page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 5%;
+  }
+
+  /* ── SECTION HEADERS ── */
+  .section-header {
+    padding: 5rem 0 0;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .section-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 80px;
+    font-weight: 900;
+    color: var(--gold);
+    opacity: 0.2;
+    line-height: 1;
+  }
+
+  .section-info {}
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    color: var(--scarlet);
+    margin-bottom: 0.4rem;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(26px, 4vw, 44px);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+
+  .section-rule {
+    width: 100%;
+    height: 1px;
+    background: var(--border);
+    margin-bottom: 3rem;
+  }
+
+  /* ── DROPCAP INTRO ── */
+  .dropcap-intro p:first-child::first-letter {
+    font-family: 'Playfair Display', serif;
+    font-size: 5.5em;
+    font-weight: 900;
+    float: left;
+    line-height: 0.75;
+    margin-right: 0.1em;
+    margin-top: 0.08em;
+    color: var(--scarlet);
+  }
+
+  /* ── QUOTE PULL ── */
+  .pull-quote {
+    border-left: 4px solid var(--scarlet);
+    padding: 1.5rem 2rem;
+    margin: 3rem 0;
+    background: var(--parchment);
+    position: relative;
+  }
+
+  .pull-quote::before {
+    content: '\201C';
+    font-family: 'Playfair Display', serif;
+    font-size: 80px;
+    color: var(--scarlet);
+    opacity: 0.2;
+    position: absolute;
+    top: -10px;
+    left: 12px;
+    line-height: 1;
+  }
+
+  .pull-quote blockquote {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(18px, 2.5vw, 26px);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--ink);
+    margin-bottom: 0.8rem;
+  }
+
+  .pull-quote cite {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--ink-light);
+    font-style: normal;
+  }
+
+  /* ── EVIDENCE CARDS ── */
+  .evidence-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin: 2.5rem 0;
+  }
+
+  .evidence-card {
+    background: var(--charcoal);
+    color: var(--cream);
+    padding: 2rem 1.8rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .evidence-card::before {
+    content: attr(data-num);
+    font-family: 'Playfair Display', serif;
+    font-size: 100px;
+    font-weight: 900;
+    color: rgba(255,255,255,0.04);
+    position: absolute;
+    right: -10px;
+    top: -15px;
+    line-height: 1;
+  }
+
+  .evidence-card-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    margin-bottom: 1rem;
+  }
+
+  .evidence-card blockquote {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-style: italic;
+    line-height: 1.5;
+    color: var(--cream);
+    margin-bottom: 1.2rem;
+    border-left: 2px solid var(--gold);
+    padding-left: 1rem;
+  }
+
+  .evidence-card p {
+    font-size: 14px;
+    font-family: 'Cormorant Garamond', serif;
+    line-height: 1.6;
+    color: rgba(245,240,232,0.7);
+  }
+
+  /* ── TWO-COL PROSE ── */
+  .two-col {
+    column-count: 2;
+    column-gap: 3rem;
+    column-rule: 1px solid var(--border);
+  }
+
+  @media (max-width: 700px) {
+    .two-col { column-count: 1; }
+  }
+
+  .two-col p { margin-bottom: 1.2em; }
+
+  /* ── CALLOUT BOX ── */
+  .callout {
+    border: 1.5px solid var(--border);
+    padding: 2rem 2.5rem;
+    margin: 3rem 0;
+    position: relative;
+    background: var(--parchment);
+  }
+
+  .callout-label {
+    position: absolute;
+    top: -13px;
+    left: 24px;
+    background: var(--parchment);
+    padding: 0 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.35em;
+    color: var(--scarlet);
+  }
+
+  .callout p {
+    margin-bottom: 1em;
+    font-size: 17px;
+  }
+
+  .callout p:last-child { margin-bottom: 0; }
+
+  /* ── UAE SECTION ── */
+  .uae-feature {
+    background: var(--charcoal);
+    color: var(--cream);
+    padding: 4rem 6%;
+    margin: 4rem -5%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  @media (max-width: 700px) {
+    .uae-feature { grid-template-columns: 1fr; gap: 2rem; }
+  }
+
+  .uae-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .uae-stat-item {
+    border-left: 3px solid var(--gold);
+    padding-left: 1.5rem;
+  }
+
+  .uae-stat-item .num {
+    font-family: 'Playfair Display', serif;
+    font-size: 40px;
+    font-weight: 700;
+    color: var(--gold-light);
+    line-height: 1;
+  }
+
+  .uae-stat-item .label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    color: rgba(245,240,232,0.5);
+    margin-top: 4px;
+  }
+
+  .uae-text h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--cream);
+    margin-bottom: 1.2rem;
+    line-height: 1.2;
+  }
+
+  .uae-text h3 em {
+    font-style: italic;
+    color: var(--gold-light);
+  }
+
+  .uae-text p {
+    font-size: 16px;
+    line-height: 1.7;
+    color: rgba(245,240,232,0.75);
+    margin-bottom: 1em;
+  }
+
+  /* ── CHECKLIST PANEL ── */
+  .checklist-panel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+    margin: 2.5rem 0;
+  }
+
+  .checklist-card {
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    background: var(--cream);
+  }
+
+  .checklist-card h4 {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.35em;
+    color: var(--scarlet);
+    margin-bottom: 1rem;
+  }
+
+  .checklist-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 0.6rem;
+    font-size: 14px;
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--ink-mid);
+  }
+
+  .check-icon {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--scarlet);
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .check-icon::after {
+    content: '';
+    display: block;
+    width: 6px;
+    height: 4px;
+    border-left: 1.5px solid #fff;
+    border-bottom: 1.5px solid #fff;
+    transform: rotate(-45deg) translateY(-1px);
+  }
+
+  /* ── SOURCES ── */
+  .sources-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .source-card {
+    background: var(--parchment);
+    border: 1px solid var(--border);
+    padding: 1.2rem;
+  }
+
+  .source-card .src-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+  }
+
+  .source-card p {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ink-mid);
+    font-style: italic;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    background: var(--charcoal);
+    color: rgba(245,240,232,0.4);
+    padding: 3rem 6%;
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    margin-top: 6rem;
+  }
+
+  .footer strong {
+    color: var(--gold);
+    font-weight: 500;
+  }
+
+  /* ── DIVIDER ── */
+  .ornament-divider {
+    text-align: center;
+    margin: 3rem 0;
+    color: var(--border);
+    font-size: 20px;
+    letter-spacing: 0.5em;
+  }
+
+  /* ── THEME BADGE ── */
+  .theme-badge {
+    display: inline-block;
+    background: var(--scarlet);
+    color: var(--cream);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    padding: 6px 16px;
+    margin-bottom: 2rem;
+  }
+
+  /* ── INTRO LEDE ── */
+  .lede {
+    font-size: clamp(20px, 3vw, 28px);
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    color: var(--ink-mid);
+    line-height: 1.5;
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 2.5rem;
+  }
+
+  /* ── RESEARCH TRACKER ── */
+  .tracker-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 15px;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tracker-row:last-child { border-bottom: none; }
+
+  .tracker-row .stage {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--ink-light);
+    min-width: 130px;
+  }
+
+  .tracker-row .status {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--cream);
+    background: var(--scarlet);
+    padding: 3px 10px;
+  }
+
+  /* animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .animate { animation: fadeUp 0.7s ease forwards; }
+  .delay-1 { animation-delay: 0.15s; opacity: 0; }
+  .delay-2 { animation-delay: 0.3s;  opacity: 0; }
+  .delay-3 { animation-delay: 0.45s; opacity: 0; }
+
+  @media print {
+    .masthead { position: static; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ COVER ══ -->
+<section class="cover">
+  <div class="cover-bg"></div>
+  <div class="cover-dagger">⚔</div>
+  <div class="cover-ornament">THE AMBITION CHRONICLE · PROJECT-BASED LEARNING · LITERATURE & SOCIETY</div>
+  <div class="cover-content animate">
+    <div class="cover-label">Issue No. 1 · Shakespeare & Society</div>
+    <h1 class="cover-title animate delay-1">
+      Fair is<br><em>Foul,</em><br>Foul is<br><em>Fair</em>
+    </h1>
+    <p class="cover-subtitle animate delay-2">Shakespeare's Macbeth and the perils of unchecked ambition in Act I</p>
+    <div class="cover-meta animate delay-3">
+      <span class="cover-meta-item">PBL DRAFT 1</span>
+      <span class="cover-meta-item">·</span>
+      <span class="cover-meta-item">THEME: AMBITION</span>
+      <span class="cover-meta-item">·</span>
+      <span class="cover-meta-item">ACT I ANALYSIS</span>
+    </div>
+  </div>
+  <div class="cover-divider"></div>
+</section>
+
+<!-- ══ MASTHEAD ══ -->
+<nav class="masthead">
+  <div class="masthead-logo">The Ambition Chronicle</div>
+  <ul class="masthead-nav">
+    <li>Theme</li>
+    <li>Evidence</li>
+    <li>Real World</li>
+    <li>UAE</li>
+    <li>Sources</li>
+  </ul>
+</nav>
+
+<div class="issue-bar">DRIVING QUESTION — HOW DO SHAKESPEARE'S CHOICES IN MACBETH SHAPE OUR UNDERSTANDING OF KEY THEMES, AND HOW CAN THESE THEMES BE APPLIED TO REAL-WORLD ISSUES IN SOCIETY TODAY?</div>
+
+<!-- ══ PAGE WRAP ══ -->
+<main class="page">
+
+  <!-- ══ SECTION 1: MAIN THEME ══ -->
+  <div class="section-header">
+    <div class="section-number">I</div>
+    <div class="section-info">
+      <div class="section-label">The Central Theme</div>
+      <h2 class="section-title">Ambition's Dangerous Seed</h2>
+    </div>
+  </div>
+  <div class="section-rule"></div>
+
+  <div class="theme-badge">Theme: Ambition</div>
+
+  <p class="lede">
+    In Shakespeare's <em>Macbeth</em>, the theme of ambition is the engine that drives every act of betrayal, every whispered plan, and every irreversible decision. Act I plants that seed — and watches it grow.
+  </p>
+
+  <div class="dropcap-intro">
+    <div class="two-col">
+      <p>In Shakespeare's play <em>Macbeth</em>, the theme of ambition is prominently explored in Act I through the characters of Macbeth and Lady Macbeth. The witches play a crucial role in influencing Macbeth's thoughts and actions, planting the seed of ambition in his mind.</p>
+      <p>Their cryptic prophecy — <em>"All hail, Macbeth! Hail to thee, Thane of Cawdor! All hail, Macbeth, that shalt be king hereafter!"</em> — sets in motion Macbeth's desire for power and kingship. This ambition is further fuelled by Lady Macbeth, who challenges Macbeth's masculinity and pushes him to take decisive action.</p>
+      <p>Shakespeare uses Act I not merely as an introduction, but as a psychological portrait: a loyal soldier seduced by prophecy, urged on by his wife, and slowly consumed by a hunger he can no longer name as simply "desire." The tragedy begins not with a murder, but with a thought.</p>
+      <p>The witches function as catalysts rather than causes. Macbeth's vulnerability to their words reveals that the ambition was already present — dormant, waiting for permission. Lady Macbeth simply removes the last restraint. Together, these forces illuminate how ambition operates: it does not create evil in people so much as it reveals and amplifies what was already there.</p>
+    </div>
+  </div>
+
+  <div class="pull-quote">
+    <blockquote>"I have no spur to prick the sides of my intent, but only vaulting ambition."</blockquote>
+    <cite>— Macbeth, Act I, Scene VII</cite>
+  </div>
+
+  <!-- ══ SECTION 2: EVIDENCE ══ -->
+  <div class="section-header">
+    <div class="section-number">II</div>
+    <div class="section-info">
+      <div class="section-label">Literary Evidence</div>
+      <h2 class="section-title">Three Voices of Ambition</h2>
+    </div>
+  </div>
+  <div class="section-rule"></div>
+
+  <div class="evidence-grid">
+    <div class="evidence-card" data-num="1">
+      <div class="evidence-card-tag">Quote 01 · The Witches</div>
+      <blockquote>"Fair is foul, and foul is fair."</blockquote>
+      <p>This opening chant establishes the moral inversion at the heart of the play. What appears good may be evil — and what seems evil may lead to power. It foreshadows how Macbeth will begin to blur these boundaries as his ambition grows unchecked.</p>
+    </div>
+    <div class="evidence-card" data-num="2">
+      <div class="evidence-card-tag">Quote 02 · The Prophecy</div>
+      <blockquote>"All hail, Macbeth! Hail to thee, Thane of Cawdor! All hail, Macbeth, that shalt be king hereafter!"</blockquote>
+      <p>The witches' greeting plants the idea of future kingship directly into Macbeth's mind. This single moment transforms loyal service into dangerous longing, showing how external suggestion can ignite internal ambition.</p>
+    </div>
+    <div class="evidence-card" data-num="3">
+      <div class="evidence-card-tag">Quote 03 · Macbeth's Soliloquy</div>
+      <blockquote>"I have no spur to prick the sides of my intent, but only vaulting ambition."</blockquote>
+      <p>Macbeth confesses he has no justification for what he is about to do — only ambition itself. This self-awareness makes his choice more tragic: he sees clearly and acts anyway. It is the play's most honest moment.</p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <span class="callout-label">Analysis</span>
+    <p>Together, these three quotations trace a clear arc: first, moral confusion is introduced ("fair is foul"); then, ambition is externally planted (the witches' prophecy); finally, Macbeth acknowledges that only ambition — and nothing righteous — drives him forward. Shakespeare constructs this escalation deliberately, making the audience both understand and dread what is coming.</p>
+    <p>The quotes reveal how <strong>external influences and internal desires</strong> combine to push someone toward dangerous decisions — a truth as relevant today as it was in Shakespeare's time.</p>
+  </div>
+
+  <!-- ══ SECTION 3: REAL WORLD ══ -->
+  <div class="section-header">
+    <div class="section-number">III</div>
+    <div class="section-info">
+      <div class="section-label">Real-World Connection</div>
+      <h2 class="section-title">When Ambition Loses Its Compass</h2>
+    </div>
+  </div>
+  <div class="section-rule"></div>
+
+  <div class="two-col">
+    <p>In the real world, ambition is often celebrated as a driving force for success and achievement. We praise the relentless entrepreneur, the tireless athlete, the politician who rises from nothing. Ambition, in this framing, is a virtue.</p>
+    <p>However, unchecked ambition can lead individuals to compromise their values and ethics in pursuit of their goals. Sometimes people become so focused on achieving success that they ignore what is right and wrong. In their desire to get ahead, they may start making unethical choices — cheating, lying, or abusing their power — even if it harms others or goes against their own values.</p>
+    <p>This parallels Macbeth's tragic journey, where his unchecked ambition ultimately leads to his downfall and destruction. The play serves as a stark reminder of the perils of ambition when it is not tempered with moral principles and ethical considerations.</p>
+    <p>Modern examples abound: corporate leaders who manipulate markets for personal gain; politicians who sacrifice public trust for power; individuals who destroy relationships in the relentless pursuit of status. The pattern Shakespeare identified in 1606 remains disturbingly familiar four centuries later.</p>
+  </div>
+
+  <div class="pull-quote">
+    <blockquote>"Macbeth's descent into darkness is a cautionary tale of the dangers of unbridled ambition and the consequences of succumbing to its allure."</blockquote>
+    <cite>— PBL Draft Analysis</cite>
+  </div>
+
+  <div class="ornament-divider">· · · ◆ · · ·</div>
+
+  <!-- ══ SECTION 4: UAE ══ -->
+  <div class="section-header">
+    <div class="section-number">IV</div>
+    <div class="section-info">
+      <div class="section-label">UAE Context</div>
+      <h2 class="section-title">Ambition with Integrity</h2>
+    </div>
+  </div>
+  <div class="section-rule"></div>
+
+</main>
+
+<div class="uae-feature">
+  <div class="uae-stat">
+    <div class="uae-stat-item">
+      <div class="num">Vision</div>
+      <div class="label">UAE 2031 — Ethical Leadership</div>
+    </div>
+    <div class="uae-stat-item">
+      <div class="num">Balance</div>
+      <div class="label">Ambition + Moral Responsibility</div>
+    </div>
+    <div class="uae-stat-item">
+      <div class="num">Contrast</div>
+      <div class="label">Macbeth vs. UAE's Guided Progress</div>
+    </div>
+  </div>
+  <div class="uae-text">
+    <h3>A Nation that Dares<br><em>and Governs Wisely</em></h3>
+    <p>In the UAE, ambition is seen in a positive way — striving for success, innovation, and development. The country's rapid transformation from desert to global hub is, itself, a story of extraordinary ambition realised.</p>
+    <p>However, people in the UAE are also expected to follow strong moral values and laws. Ambition is balanced with honesty and responsibility. The UAE's ambitious vision for the future is underpinned by a commitment to ethical leadership and responsible governance.</p>
+    <p>The juxtaposition of Macbeth's unchecked ambition with the UAE's balanced approach underscores the importance of aligning ambition with integrity and ethical conduct. Unlike Macbeth, who abandoned every moral anchor in pursuit of the crown, the UAE's model insists that the destination matters less than how you travel toward it.</p>
+  </div>
+</div>
+
+<main class="page">
+
+  <!-- ══ SECTION 5: PBL TRACKER ══ -->
+  <div class="section-header">
+    <div class="section-number">V</div>
+    <div class="section-info">
+      <div class="section-label">Project Progress</div>
+      <h2 class="section-title">Research & Draft Tracker</h2>
+    </div>
+  </div>
+  <div class="section-rule"></div>
+
+  <div class="checklist-panel">
+    <div class="checklist-card">
+      <h4>Research Stage</h4>
+      <div class="checklist-item"><div class="check-icon"></div><span>Chose a clear theme (Ambition)</span></div>
+      <div class="checklist-item"><div class="check-icon"></div><span>Identified a real-world issue</span></div>
+      <div class="checklist-item"><div class="check-icon"></div><span>Found three quotes from Act I</span></div>
+      <div class="checklist-item"><div class="check-icon"></div><span>Wrote connecting paragraph</span></div>
+    </div>
+    <div class="checklist-card">
+      <h4>Drafting Stage</h4>
+      <div class="checklist-item"><div class="check-icon"></div><span>Started and completed Draft 1</span></div>
+      <div class="checklist-item"><div class="check-icon"></div><span>Included clear theme throughout</span></div>
+      <div class="checklist-item"><div class="check-icon"></div><span>Added and explained 3 quotes</span></div>
+      <div class="checklist-item"><div class="check-icon"></div><span>Explained real-world connection</span></div>
+    </div>
+    <div class="checklist-card">
+      <h4>Peer Feedback Received</h4>
+      <div class="checklist-item"><div class="check-icon"></div><span>Coherent, organised paragraphs</span></div>
+      <div class="checklist-item"><div class="check-icon"></div><span>Clear thematic focus</span></div>
+      <div class="checklist-item" style="opacity:0.5; font-style:italic;"><div style="width:16px;height:16px;border-radius:50%;border:1.5px solid var(--border);flex-shrink:0;margin-top:2px;"></div><span>Label paragraph purposes (next draft)</span></div>
+    </div>
+    <div class="checklist-card">
+      <h4>Next Steps</h4>
+      <div class="checklist-item" style="font-style:italic; color:var(--scarlet);"><div style="width:16px;height:16px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:2px;"></div><span>Label paragraph purposes in Draft 2</span></div>
+      <div class="checklist-item" style="font-style:italic; color:var(--scarlet);"><div style="width:16px;height:16px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:2px;"></div><span>Deepen real-world analysis</span></div>
+      <div class="checklist-item" style="font-style:italic; color:var(--scarlet);"><div style="width:16px;height:16px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:2px;"></div><span>Create final magazine layout</span></div>
+    </div>
+  </div>
+
+  <div class="tracker-row">
+    <span class="stage">Research</span>
+    <span>Graphic organiser complete. Theme, evidence, and UAE connection identified.</span>
+    <span class="status">COMPLETE</span>
+  </div>
+  <div class="tracker-row">
+    <span class="stage">Draft 1</span>
+    <span>Main argument, evidence, real-world and UAE paragraphs written.</span>
+    <span class="status">COMPLETE</span>
+  </div>
+  <div class="tracker-row">
+    <span class="stage">Peer Review</span>
+    <span>Feedback received: strong organisation, add paragraph labels.</span>
+    <span class="status">COMPLETE</span>
+  </div>
+  <div class="tracker-row">
+    <span class="stage">Draft 2 / Revision</span>
+    <span>Deepen analysis, label paragraphs, strengthen UAE connection.</span>
+    <span class="status" style="background:var(--gold); color:var(--charcoal);">UP NEXT</span>
+  </div>
+  <div class="tracker-row">
+    <span class="stage">Final Magazine</span>
+    <span>Publish polished magazine with refined content.</span>
+    <span class="status" style="background:var(--ink-light);">PENDING</span>
+  </div>
+
+  <!-- ══ SECTION 6: SOURCES ══ -->
+  <div class="section-header">
+    <div class="section-number">VI</div>
+    <div class="section-info">
+      <div class="section-label">Bibliography</div>
+      <h2 class="section-title">Resources Consulted</h2>
+    </div>
+  </div>
+  <div class="section-rule"></div>
+
+  <div class="sources-grid">
+    <div class="source-card">
+      <div class="src-label">SparkNotes</div>
+      <p>SparkNotes. (n.d.). <em>Macbeth Act 1 Summary & Analysis.</em> Retrieved April 20, 2026.</p>
+    </div>
+    <div class="source-card">
+      <div class="src-label">No Fear Shakespeare</div>
+      <p>No Fear Shakespeare. (n.d.). <em>Macbeth (Original Text and Translation).</em> Retrieved April 20, 2026.</p>
+    </div>
+    <div class="source-card">
+      <div class="src-label">British Library</div>
+      <p>British Library. (n.d.). <em>Macbeth: Themes and Context.</em> Retrieved April 20, 2026.</p>
+    </div>
+    <div class="source-card">
+      <div class="src-label">Royal Shakespeare Company</div>
+      <p>Royal Shakespeare Company. (n.d.). <em>Macbeth Overview and Themes.</em> Retrieved April 20, 2026.</p>
+    </div>
+  </div>
+
+  <div class="ornament-divider" style="margin-top:4rem;">· · · ◆ · · ·</div>
+
+  <div class="callout" style="text-align:center; border-color:var(--scarlet);">
+    <span class="callout-label" style="color:var(--scarlet);">Conclusion</span>
+    <p style="font-family:'Playfair Display',serif; font-size:clamp(18px,2.5vw,24px); font-style:italic; line-height:1.5; color:var(--ink);">By drawing parallels between Macbeth's tragic narrative and real-world scenarios, Shakespeare's exploration of ambition in Act I serves as a timeless reflection on the complexities of human nature — and the enduring relevance of moral values in the pursuit of success.</p>
+    <p style="font-family:'DM Mono',monospace; font-size:11px; letter-spacing:0.3em; color:var(--ink-light); margin-top:1rem;">Success = Clear ideas + Evidence + Real-world connection</p>
+  </div>
+
+</main>
+
+<!-- ══ FOOTER ══ -->
+<footer class="footer">
+  <p><strong>THE AMBITION CHRONICLE</strong></p>
+  <p style="margin-top:0.5rem;">Macbeth Project: From Shakespeare to Society · PBL Draft 1 · April 2026</p>
+  <p style="margin-top:0.3rem;">Theme: Ambition · Play: Macbeth, Act I · William Shakespeare</p>
+</footer>
+
+</body>
+</html>
